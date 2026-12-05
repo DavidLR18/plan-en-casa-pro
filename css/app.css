@@ -1,0 +1,496 @@
+/* Plan en casa Pro · Direction "Noche lima" (docs/design-direction.md) */
+@layer reset, tokens, base, components, views, motion;
+
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0 }
+  button, input { font: inherit; color: inherit }
+  button { cursor: pointer; background: none; border: 0 }
+  ol, ul { list-style: none }
+  [hidden] { display: none !important }
+  svg { display: block }
+}
+
+@layer tokens {
+  :root {
+    /* brand palette */
+    --black: #000; --violet: #7d39eb; --lime: #c6ff33; --white: #fff;
+    --violet-300: #b08cf7; --lime-deep: #9fd61f;
+    /* charcoal scale */
+    --ink-0: #0b0c0e; --ink-1: #121417; --ink-2: #191c20; --ink-3: #22262b; --ink-4: #2d3238;
+    --fog-1: #f3f5f6; --fog-2: #b9c0c7; --fog-3: #8f98a1;
+    /* semantic */
+    --bg: var(--ink-0); --surface: var(--ink-1); --surface-2: var(--ink-2); --surface-3: var(--ink-3);
+    --border: #262a30; --border-strong: var(--ink-4);
+    --text: var(--fog-1); --text-2: var(--fog-2); --text-3: var(--fog-3);
+    --accent: var(--lime); --accent-ink: #0b0c0e;
+    --accent-soft: color-mix(in oklab, var(--lime) 12%, transparent);
+    --glow: 0 0 0 1px color-mix(in oklab, var(--lime) 40%, transparent), 0 10px 40px -12px color-mix(in oklab, var(--lime) 55%, transparent);
+    --gold: var(--violet-300); --gold-soft: color-mix(in oklab, var(--violet) 18%, transparent);
+    --danger: #ff7a7a;
+    /* scale */
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;
+    --r-s: 12px; --r-m: 18px; --r-l: 26px; --r-full: 999px;
+    --fs-xs: 12px; --fs-s: 14px; --fs-m: 16px; --fs-l: 19px; --fs-xl: 26px; --fs-2xl: 36px;
+    --font: 'Archivo', system-ui, sans-serif;
+    --tap: 46px; --fast: .16s; --ease: cubic-bezier(.2, .8, .2, 1); --spring: cubic-bezier(.3, 1.4, .5, 1);
+    color-scheme: dark;
+  }
+}
+
+@layer base {
+  html { background: var(--bg); -webkit-text-size-adjust: 100% }
+  body { font-family: var(--font); font-size: var(--fs-m); line-height: 1.5; color: var(--text); min-height: 100dvh; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
+    background: radial-gradient(120% 60% at 80% -10%, color-mix(in oklab, var(--lime) 7%, transparent), transparent 60%), radial-gradient(90% 50% at 0% 110%, color-mix(in oklab, var(--violet) 10%, transparent), transparent 60%), var(--bg); background-attachment: fixed }
+  #app { max-width: 560px; margin-inline: auto; padding: calc(var(--s4) + env(safe-area-inset-top)) var(--s4) calc(108px + env(safe-area-inset-bottom)) }
+  body[data-view=wkt] #app, body[data-view=wu] #app, body[data-view=onboard] #app, body[data-view=done] #app, body[data-view=building] #app { padding-bottom: calc(var(--s6) + env(safe-area-inset-bottom)) }
+  h1, h2, h3 { line-height: 1.12; text-wrap: balance; font-stretch: 112%; letter-spacing: -.01em }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 10px }
+  .num { font-variant-numeric: tabular-nums }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--lime); color: var(--accent-ink); padding: 8px 12px; border-radius: 10px; z-index: 50 }
+  .skip:focus { left: 8px }
+  .kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--lime); font-stretch: 120% }
+  .muted { color: var(--text-3); font-size: var(--fs-s) }
+  .lead { color: var(--text-2); font-size: var(--fs-m); max-width: 46ch }
+  .empty { color: var(--text-3); font-size: var(--fs-s); padding: var(--s3) 0 }
+}
+
+@layer components {
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: var(--tap); padding: 0 var(--s5); border-radius: var(--r-full); background: var(--surface-3); color: var(--text); font-weight: 600; font-size: var(--fs-s); border: 1px solid var(--border-strong); transition: transform var(--fast) var(--ease), background var(--fast), border-color var(--fast); white-space: nowrap }
+  .btn:hover { border-color: color-mix(in oklab, var(--lime) 45%, var(--border-strong)) }
+  .btn:active { transform: scale(.96) }
+  .btn:disabled { opacity: .4; cursor: not-allowed }
+  .btn.primary { background: var(--lime); color: var(--accent-ink); border-color: var(--lime); box-shadow: var(--glow); font-weight: 800 }
+  .btn.primary:hover { background: #d4ff63 }
+  .btn.ghost { background: none; border-color: transparent; color: var(--text-2) }
+  .btn.danger { color: var(--danger); border-color: color-mix(in oklab, var(--danger) 40%, transparent) }
+  .btn.sm { min-height: 38px; padding: 0 var(--s4); font-size: 13px }
+  .btn.lg { min-height: 56px; font-size: var(--fs-m); padding: 0 var(--s6) }
+  .btn.wide { width: 100% }
+  .icon-btn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: var(--text-2); background: var(--surface-2); border: 1px solid var(--border); transition: transform var(--fast) var(--ease), color var(--fast) }
+  .icon-btn:hover { color: var(--lime) }
+  .icon-btn:active { transform: scale(.92) }
+  .icon-btn svg { width: 20px; height: 20px }
+  .link { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); font-size: var(--fs-s); margin-top: var(--s4); min-height: 40px }
+  .link svg { width: 18px; height: 18px }
+  .link:hover { color: var(--lime) }
+
+  .card { background: color-mix(in oklab, var(--surface) 88%, transparent); border: 1px solid var(--border); border-radius: var(--r-l); padding: var(--s5); margin-bottom: var(--s4); backdrop-filter: blur(8px) }
+  .card-h { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-bottom: var(--s3); flex-wrap: wrap }
+  .card-h h2 { font-size: var(--fs-l); font-weight: 750 }
+
+  .pill { min-height: 40px; padding: 0 var(--s4); border-radius: var(--r-full); background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--text-2); font-weight: 600; font-size: var(--fs-s); transition: background var(--fast), color var(--fast), transform var(--fast) var(--ease) }
+  .pill:active { transform: scale(.95) }
+  .pill.on { background: var(--lime); color: var(--accent-ink); border-color: var(--lime) }
+  .pill.sm { min-height: 34px; font-size: 13px; padding: 0 var(--s3) }
+  .pills { display: flex; flex-wrap: wrap; gap: var(--s2); margin-bottom: var(--s4) }
+  .pills.big .pill { min-height: 52px; flex: 1; font-size: var(--fs-m) }
+  .chips-row { display: flex; gap: var(--s2); overflow-x: auto; padding-bottom: var(--s2); margin-bottom: var(--s3); scrollbar-width: none }
+  .chips-row .pill { flex-shrink: 0 }
+
+  .ring .tr { fill: none; stroke: var(--surface-3) }
+  .ring .vl { fill: none; stroke: var(--lime); stroke-linecap: round; stroke-dashoffset: var(--off); animation: ring-in .9s var(--ease) both }
+  .ring.violet .vl { stroke: var(--violet-300) }
+  .ring text { font-weight: 800; font-size: 15px; fill: var(--text); text-anchor: middle; dominant-baseline: central; font-variant-numeric: tabular-nums; font-stretch: 115% }
+  .ring.big text { font-size: 34px }
+
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); width: 100%; text-align: left; padding: var(--s3) 0; border-top: 1px solid var(--border); min-height: 60px }
+  .toggle:first-of-type { border-top: 0 }
+  .toggle b { display: block; font-weight: 650 }
+  .toggle small { color: var(--text-3); font-size: 13px }
+  .toggle i { width: 50px; height: 30px; border-radius: var(--r-full); background: var(--surface-3); border: 1px solid var(--border-strong); position: relative; flex-shrink: 0; transition: background var(--fast) }
+  .toggle i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--fog-2); transition: transform .25s var(--spring), background var(--fast) }
+  .toggle[aria-pressed=true] i { background: var(--lime); border-color: var(--lime) }
+  .toggle[aria-pressed=true] i::after { transform: translateX(20px); background: var(--accent-ink) }
+
+  .toast { position: fixed; inset-inline: 0; bottom: calc(104px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; z-index: 40; padding-inline: var(--s4) }
+  .toast > div { background: var(--surface-3); border: 1px solid var(--border-strong); padding: var(--s3) var(--s5); border-radius: var(--r-full); font-size: var(--fs-s); box-shadow: 0 14px 40px -10px #000; animation: up .3s var(--spring) }
+  .toast > div.gold { border-color: var(--violet-300); box-shadow: 0 0 0 1px var(--violet-300), 0 14px 40px -10px var(--violet) }
+  .toast b { color: var(--violet-300) }
+
+  .sheet { margin: auto auto 0; width: min(100%, 560px); max-height: 88dvh; overflow: auto; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); border-bottom: 0; border-radius: 28px 28px 0 0; padding: 0 }
+  .sheet[open] { animation: sheet-up .35s var(--ease) }
+  .sheet::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: blur(4px) }
+  .sheet-in { padding: var(--s6) var(--s5) calc(var(--s6) + env(safe-area-inset-bottom)); position: relative }
+  .sheet-x { position: absolute; top: var(--s4); right: var(--s4) }
+  .sheet h2 { font-size: var(--fs-xl); margin-bottom: var(--s2); padding-right: 48px }
+  .sheet h3 { font-size: var(--fs-m); margin: var(--s5) 0 var(--s2) }
+  .sheet-b { display: flex; gap: var(--s2); justify-content: flex-end; margin-top: var(--s5); flex-wrap: wrap }
+  .swap { display: grid; gap: var(--s2); margin-top: var(--s4) }
+  .swap button { text-align: left; padding: var(--s3) var(--s4); background: var(--surface-3); border: 1px solid var(--border-strong); border-radius: var(--r-m); transition: border-color var(--fast) }
+  .swap button:hover { border-color: var(--lime) }
+  .swap b { display: block }
+  .swap small, .plain small { color: var(--text-3) }
+  .plain li { padding: 6px 0; border-top: 1px solid var(--border) }
+  .big-num { font-size: 46px; font-weight: 850; font-stretch: 120%; color: var(--lime); margin: var(--s2) 0 }
+  .big-num small { font-size: var(--fs-s); color: var(--text-3); font-weight: 500 }
+
+  .xpbar { height: 10px; border-radius: var(--r-full); background: var(--surface-3); overflow: hidden; margin: var(--s2) 0 }
+  .xpbar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(var(--p)); background: linear-gradient(90deg, var(--violet), var(--violet-300)); border-radius: inherit; animation: bar-in 1s var(--ease) both }
+
+  .fx-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 60 }
+  .float-xp { position: fixed; z-index: 55; transform: translate(-50%, 0); color: var(--lime); font-weight: 900; font-stretch: 120%; font-size: 18px; pointer-events: none; text-shadow: 0 0 18px color-mix(in oklab, var(--lime) 60%, transparent); animation: float-up 1.1s var(--ease) forwards }
+}
+
+@layer views {
+  /* top bar */
+  .top { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); margin-bottom: var(--s5) }
+  .brand { display: flex; gap: var(--s3); align-items: center; min-width: 0 }
+  .logo { width: 40px; height: 40px; border-radius: 12px; background: var(--lime); color: var(--accent-ink); display: grid; place-items: center; box-shadow: var(--glow); flex-shrink: 0 }
+  .logo svg { width: 22px; height: 22px }
+  .brand .sub { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  .lvl { display: flex; align-items: center; gap: var(--s2); padding: 4px 12px 4px 4px; border-radius: var(--r-full); background: var(--surface-2); border: 1px solid var(--border); text-align: left }
+  .lvl b { display: block; font-size: 13px; line-height: 1.1; white-space: nowrap }
+  .lvl small { white-space: nowrap }
+  .lvl small { font-size: 11px; color: var(--text-3) }
+
+  .banner { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--lime) 35%, transparent); margin-bottom: var(--s4) }
+  .banner p { flex: 1; min-width: 180px; font-size: var(--fs-s) }
+
+  .weeks { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: var(--s3) }
+  .weeks button { padding: 8px 4px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--border); text-align: center; transition: background var(--fast), border-color var(--fast) }
+  .weeks b { display: block; font-size: var(--fs-s); font-stretch: 120% }
+  .weeks small { font-size: 11px; color: var(--text-3) }
+  .weeks [aria-pressed=true] { background: var(--lime); border-color: var(--lime); color: var(--accent-ink) }
+  .weeks [aria-pressed=true] small { color: color-mix(in oklab, var(--accent-ink) 80%, var(--lime)) }
+  .weeks .full:not([aria-pressed=true]) { border-color: color-mix(in oklab, var(--violet-300) 50%, transparent) }
+
+  .days { display: flex; justify-content: space-between; gap: 4px; margin-bottom: var(--s5) }
+  .days > * { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0 }
+  .days .c { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border-strong); position: relative; transition: background var(--fast), transform var(--fast) var(--ease) }
+  .days button:active .c { transform: scale(.92) }
+  .days .lb { font-size: 10.5px; color: var(--text-3); white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis }
+  .days [aria-pressed=true] .c { background: var(--lime); color: var(--accent-ink); border-color: var(--lime); box-shadow: var(--glow) }
+  .days .off .c { background: none; border: 1.5px dashed var(--border-strong); color: var(--text-3); font-weight: 500 }
+  .days .ok .c::after { content: '✓'; position: absolute; top: -4px; right: -4px; width: 18px; height: 18px; border-radius: 50%; background: var(--violet); color: #fff; font-size: 11px; display: grid; place-items: center }
+  .days .today .lb { color: var(--text); font-weight: 700 }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; border-radius: 32px; padding: var(--s5); margin-bottom: var(--s4); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 42%); gap: var(--s2); min-height: 330px; border: 1px solid color-mix(in oklab, var(--lime) 22%, var(--border));
+    background: radial-gradient(80% 70% at 85% 30%, color-mix(in oklab, var(--lime) 14%, transparent), transparent 65%), linear-gradient(160deg, #15181b, #0d0f11) }
+  .hero::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent 0 3px, rgb(255 255 255 / .018) 3px 4px); pointer-events: none }
+  .hero-txt { position: relative; display: flex; flex-direction: column; align-items: flex-start }
+  .kick { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--lime); border: 1px solid color-mix(in oklab, var(--lime) 30%, transparent) }
+  .kick svg { width: 14px; height: 14px }
+  .hero h2 { font-size: 34px; font-weight: 850; font-stretch: 122%; margin: var(--s3) 0 var(--s2); line-height: 1 }
+  .hero h2 small { display: block; font-size: var(--fs-m); font-weight: 500; font-stretch: 100%; color: var(--text-2); margin-top: 8px; line-height: 1.3 }
+  .hero .meta { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 13px; color: var(--text-2) }
+  .hero .meta span::before { content: '•'; color: var(--lime); margin-right: 6px }
+  .hero .meta span:first-child::before { content: none }
+  .go { display: flex; align-items: center; gap: var(--s3); margin-top: auto; padding-top: var(--s5); text-align: left; color: var(--text) }
+  .play { width: 68px; height: 68px; flex-shrink: 0; border-radius: 50%; background: var(--lime); color: var(--accent-ink); display: grid; place-items: center; box-shadow: 0 0 0 10px color-mix(in oklab, var(--lime) 14%, transparent), 0 0 40px color-mix(in oklab, var(--lime) 60%, transparent); transition: transform .25s var(--spring) }
+  .play svg { width: 26px; height: 26px; margin-left: 3px }
+  .go:hover .play { transform: scale(1.07) }
+  .go:active .play { transform: scale(.94) }
+  .go b { display: block; font-size: var(--fs-l); font-weight: 800; font-stretch: 115% }
+  .go small { font-size: 12px; color: var(--text-3) }
+  /* No transform on the wrapper: it would isolate the SVG and stop it blending with the card. The tilt goes on the SVG itself. */
+  .hero-fig-wrap { position: relative; margin: -24px -24px -24px 0; display: flex; align-items: center; justify-content: center }
+  .hero-fig-wrap .hero-fig { width: 100%; height: auto; max-height: 380px; transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s var(--ease) }
+
+  .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-bottom: var(--s4) }
+  .tile { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: var(--s3) var(--s2); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-l); min-width: 0 }
+  .tile b { display: block; font-size: var(--fs-s); font-weight: 750 }
+  .tile small { font-size: 11px; color: var(--text-3); line-height: 1.25 }
+  .tile .num { font-size: 26px; font-stretch: 120%; font-weight: 850 }
+  .flame { width: 58px; height: 58px; display: grid; place-items: center; color: var(--text-3) }
+  .flame svg { width: 34px; height: 34px }
+  .flame.on { color: var(--lime); filter: drop-shadow(0 0 12px color-mix(in oklab, var(--lime) 70%, transparent)); animation: flick 2.4s ease-in-out infinite }
+  .tile:has(.flame) { justify-content: flex-start }
+  .tile:has(.flame) > span:last-child { margin-top: -8px }
+
+  .xlist li { display: grid; grid-template-columns: 36px 1fr auto; gap: 0 var(--s3); padding: 10px 0; border-top: 1px solid var(--border); align-items: center }
+  .xlist li:first-child { border-top: 0 }
+  .xlist .ix { grid-row: 1 / 3; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-3); color: var(--lime); font-weight: 800; font-size: var(--fs-s) }
+  .xlist .n { grid-column: 2; font-weight: 600; line-height: 1.3 }
+  .xlist .n em { font-style: normal; font-size: 11px; color: var(--violet-300); border: 1px solid currentColor; border-radius: var(--r-full); padding: 1px 6px; margin-left: 4px }
+  .xlist .ms { grid-column: 2; font-size: 12px; color: var(--text-3) }
+  .xlist .sr { grid-column: 3; grid-row: 1 / 3; text-align: right; font-weight: 700; font-size: var(--fs-s) }
+  .xlist .sr small { display: block; color: var(--lime); font-size: 12px }
+  .tipline { display: flex; gap: var(--s3); font-size: var(--fs-s); color: var(--text-2); padding: var(--s4); border-radius: var(--r-l); background: var(--surface); border: 1px solid var(--border) }
+  .tipline svg { width: 20px; height: 20px; color: var(--lime); flex-shrink: 0 }
+  .tipline b { color: var(--text) }
+
+  /* tab bar */
+  .tabbar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(12px + env(safe-area-inset-bottom)); width: min(calc(100% - 24px), 520px); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px; border-radius: var(--r-full); background: color-mix(in oklab, var(--ink-2) 86%, transparent); border: 1px solid var(--border-strong); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 20px 50px -14px #000; z-index: 20 }
+  .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 54px; justify-content: center; border-radius: var(--r-full); color: var(--text-3); font-size: 11px; font-weight: 650; transition: color var(--fast), background var(--fast) }
+  .tabbar svg { width: 22px; height: 22px }
+  .tabbar [aria-current=page] { color: var(--accent-ink); background: var(--lime); box-shadow: var(--glow) }
+
+  /* plan */
+  .block { display: grid; gap: 6px; margin-top: var(--s4) }
+  .block li { padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; color: var(--text-3) }
+  .block b { display: block; color: var(--text); font-size: var(--fs-s) }
+  .block .cur { border-color: var(--lime); box-shadow: inset 3px 0 0 var(--lime) }
+  .block .done b::after { content: ' ✓'; color: var(--violet-300) }
+  details.day { padding: 0 }
+  details.day summary { list-style: none; cursor: pointer; display: flex; gap: var(--s3); align-items: center; padding: var(--s4) var(--s5); min-height: 64px }
+  details.day summary::-webkit-details-marker { display: none }
+  details.day summary b { display: block }
+  details.day summary small { color: var(--text-3); font-size: 13px }
+  .dnum { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-3); display: grid; place-items: center; font-weight: 850; color: var(--lime); flex-shrink: 0 }
+  .done-dot { margin-left: auto; width: 28px; height: 28px; border-radius: 50%; background: var(--violet); color: #fff; display: grid; place-items: center }
+  .done-dot svg { width: 16px; height: 16px }
+  .plist { padding: 0 var(--s5) var(--s4) }
+  .plist li { display: flex; align-items: center; gap: var(--s3); justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--border) }
+  .plist b { display: block; font-weight: 600 }
+  .plist small { color: var(--text-3); font-size: 12px }
+  .tag { font-style: normal; font-size: 11px; color: var(--violet-300) }
+  .block-btn { width: 100%; margin-top: var(--s2) }
+
+  /* progress */
+  .level { display: flex; gap: var(--s5); align-items: center; background: radial-gradient(80% 100% at 0% 0%, color-mix(in oklab, var(--violet) 22%, transparent), transparent 70%), var(--surface) }
+  .lv-title { font-size: 30px; font-weight: 850; font-stretch: 120% }
+  .level > div:last-child { flex: 1; min-width: 0 }
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s2); margin-bottom: var(--s4) }
+  .kpi { padding: var(--s4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-l) }
+  .kpi b { display: block; font-size: 28px; font-weight: 850; font-stretch: 120%; line-height: 1.1 }
+  .kpi small { color: var(--text-3); font-size: 12px }
+  .kpi.xp b { color: var(--lime) }
+  .chart { width: 100%; height: auto; overflow: visible }
+  .chart text { font-size: 10px; fill: var(--text-3); font-family: var(--font) }
+  .chart .grid { stroke: var(--border); stroke-width: 1 }
+  .chart .ln { fill: none; stroke: var(--lime); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s var(--ease) .1s forwards; filter: drop-shadow(0 0 6px color-mix(in oklab, var(--lime) 60%, transparent)) }
+  .chart .area { animation: fade .8s ease .5s both }
+  .chart .pt { fill: var(--bg); stroke: var(--lime); stroke-width: 2 }
+  .chart.bars .bar { fill: var(--surface-3); transform-box: fill-box; transform-origin: bottom; animation: grow .7s var(--spring) both; animation-delay: calc(var(--i) * 60ms) }
+  .chart.bars .bar.cur { fill: var(--lime) }
+  .chart .val { fill: var(--text-2); font-weight: 700 }
+  .chart.heat rect { fill: var(--surface-3) }
+  .chart.heat rect.on { fill: var(--lime) }
+  .chart.heat rect.fut { fill: none; stroke: var(--border); stroke-dasharray: 2 3 }
+  .chart.heat rect.now { stroke: var(--text); stroke-width: 1.5 }
+  .legend { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: var(--text-3); margin-top: var(--s3) }
+  .legend .sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; margin-left: 8px }
+  .legend .sw.lo { background: color-mix(in oklab, var(--lime) 35%, var(--surface-3)) }
+  .legend .sw.hi { background: var(--lime) }
+  .bodyform { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: flex-end; margin-top: var(--s4) }
+  .bodyform label { flex: 1 1 110px; display: grid; gap: 4px; font-size: 12px; color: var(--text-3) }
+  .bodyform .f { display: flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-s); padding-inline: var(--s3) }
+  .bodyform .f:focus-within { border-color: var(--lime) }
+  .bodyform input { width: 100%; min-height: 44px; background: none; border: 0; outline: 0; font-size: var(--fs-l); font-weight: 700 }
+  .bodyform em { font-style: normal; color: var(--text-3) }
+  .badges { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3) }
+  .badge { text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: var(--s2) 2px }
+  .badge .mk { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-weight: 850; font-stretch: 120%; font-size: 14px; color: var(--text-3); border: 1.5px dashed var(--border-strong); margin-bottom: 2px }
+  .badge b { font-size: 12px; line-height: 1.25; color: var(--text-3) }
+  .badge small { font-size: 10.5px; color: var(--text-3); line-height: 1.3 }
+  .badge.got .mk { border: 0; color: #fff; background: radial-gradient(circle at 30% 25%, var(--violet-300), var(--violet) 60%); box-shadow: 0 0 0 3px color-mix(in oklab, var(--violet) 30%, transparent), 0 10px 30px -8px var(--violet) }
+  .badge.got b { color: var(--text) }
+  .badge.pop .mk { animation: pop .7s var(--spring) both }
+  .rows li { display: flex; gap: var(--s3); align-items: baseline; padding: 10px 0; border-top: 1px solid var(--border); font-size: var(--fs-s) }
+  .rows li > :first-child { flex: 1 }
+  .rows .w { color: var(--lime); font-weight: 700 }
+  .rows .dt { color: var(--text-3); min-width: 64px; text-align: right }
+
+  /* body map */
+  /* The plate is black: the whole SVG blends with lighten so the black melts into the page. Lit muscles take the lime hue (color blend) and keep the fibres. */
+  .bmap { width: 100%; height: auto; display: block; overflow: hidden; mix-blend-mode: lighten }
+  .hero-fig { aspect-ratio: 404 / 1024 }
+  .bmap .m { fill: var(--lime); fill-opacity: 0; mix-blend-mode: color; transition: fill-opacity .5s var(--ease) }
+  .bmap .m.lit { fill-opacity: var(--a); animation: breathe 3.2s ease-in-out infinite }
+  .bmap [data-a=muscle] { cursor: pointer; fill-opacity: .04 }
+  .bmap [data-a=muscle]:hover, .bmap [data-a=muscle]:focus-visible { fill-opacity: .55; outline: none }
+  .bmap .scan { fill: var(--lime); opacity: .45; filter: blur(3px); mix-blend-mode: screen; animation: scan 4.5s var(--ease) infinite }
+  .bmap .lbl { font-size: 26px; font-weight: 800; letter-spacing: .2em; fill: var(--text-3); text-anchor: middle; font-family: var(--font) }
+
+  /* profile */
+  .dl { display: grid; grid-template-columns: auto 1fr; gap: 8px var(--s4); font-size: var(--fs-s) }
+  .dl dt { color: var(--text-3) }
+  .slider { display: grid; gap: 6px; margin-top: var(--s3); font-size: 13px; color: var(--text-2) }
+  .slider input { accent-color: var(--lime); width: 100% }
+  .test-row { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4) }
+  .foot { font-size: 12px; color: var(--text-3); text-align: center; padding: var(--s4) var(--s2) }
+
+  /* onboarding */
+  .ob { min-height: calc(100dvh - 60px); display: flex; flex-direction: column }
+  .ob-bar { height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; margin-bottom: var(--s6) }
+  .ob-bar i { display: block; height: 100%; width: 100%; background: var(--lime); transform-origin: left; transform: scaleX(var(--p)); transition: transform .5s var(--ease); box-shadow: 0 0 12px var(--lime) }
+  .ob-body { flex: 1 }
+  .ob-title { font-size: 32px; font-weight: 850; font-stretch: 118%; margin: var(--s2) 0 var(--s4); line-height: 1.05 }
+  .ob-hero { max-width: 240px; margin: 0 auto var(--s5); height: 300px; display: grid; place-items: center }
+  .ob-hero .hero-fig { height: 300px; width: auto }
+  .choices { display: grid; gap: var(--s2); margin-bottom: var(--s5) }
+  .choices.grid2 { grid-template-columns: 1fr 1fr }
+  .choice { position: relative; text-align: left; padding: var(--s4) 52px var(--s4) var(--s4); border-radius: var(--r-m); background: var(--surface); border: 1.5px solid var(--border-strong); transition: border-color var(--fast), background var(--fast), transform var(--fast) var(--ease); min-height: 64px; width: 100% }
+  .choice:active { transform: scale(.98) }
+  .choice b { display: block; font-size: var(--fs-m); font-weight: 700 }
+  .choice small { display: block; color: var(--text-3); font-size: 13px; margin-top: 2px }
+  .choice .tick { position: absolute; right: 14px; top: 50%; translate: 0 -50%; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: grid; place-items: center; color: transparent; transition: background var(--fast), color var(--fast) }
+  .choice .tick svg { width: 15px; height: 15px }
+  .choice.on { border-color: var(--lime); background: color-mix(in oklab, var(--lime) 7%, var(--surface)); box-shadow: var(--glow) }
+  .choice.on .tick { background: var(--lime); border-color: var(--lime); color: var(--accent-ink) }
+  .field-l { font-size: 13px; font-weight: 650; color: var(--text-2); margin: var(--s3) 0 var(--s2) }
+  .hint-s { font-size: 12px; color: var(--text-3); margin: -6px 0 var(--s3) }
+  .checklist { display: grid; gap: var(--s3); margin-bottom: var(--s5) }
+  .checklist li { padding-left: 26px; position: relative; color: var(--text-2); font-size: var(--fs-s) }
+  .checklist li::before { content: ''; position: absolute; left: 4px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime) }
+  .ob-nav { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); padding-top: var(--s5) }
+  .ob-nav .primary { flex: 1; max-width: 280px }
+  .building { min-height: 80dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center }
+  .build-fig { width: 200px; height: 320px; margin-bottom: var(--s5) }
+  .build-fig .hero-fig { height: 320px; width: auto }
+  .build-steps li { color: var(--text-2); font-size: var(--fs-s); padding: 4px 0; opacity: 0; animation: fade .4s ease forwards }
+  .build-steps li:nth-child(1) { animation-delay: .3s } .build-steps li:nth-child(2) { animation-delay: .7s } .build-steps li:nth-child(3) { animation-delay: 1.1s }
+
+  /* workout */
+  .wbar { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3) }
+  .wbar h1 { flex: 1; font-size: var(--fs-m); font-weight: 750; text-align: center }
+  .clock { font-size: var(--fs-l); font-weight: 800; color: var(--lime); min-width: 54px; text-align: right; font-stretch: 115% }
+  .exprog { display: flex; gap: 4px; margin-bottom: var(--s5) }
+  .exprog i { flex: 1; height: 5px; border-radius: 5px; background: var(--surface-3); transition: background var(--fast) }
+  .exprog i.d { background: var(--violet-300) }
+  .exprog i.c { background: var(--lime); box-shadow: 0 0 10px var(--lime) }
+  .ex-head { display: grid; grid-template-columns: 1fr 96px; gap: var(--s3); align-items: start }
+  .ex h2 { font-size: 30px; font-weight: 850; font-stretch: 118%; margin: 6px 0 var(--s2); line-height: 1.02 }
+  .rx { color: var(--text-2); font-size: var(--fs-s) }
+  .ex-mini { height: 150px; display: grid; place-items: center }
+  .ex-mini .hero-fig { height: 150px; width: auto }
+  .why { display: flex; gap: var(--s2); align-items: flex-start; margin: var(--s4) 0 var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--lime) 28%, transparent); font-size: var(--fs-s); color: var(--text) }
+  .why svg { width: 18px; height: 18px; color: var(--lime); flex-shrink: 0; margin-top: 1px }
+  .why b { color: var(--lime) }
+  .tech { margin-bottom: var(--s4); border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--border) }
+  .tech summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s4); min-height: 48px; font-weight: 650; font-size: var(--fs-s) }
+  .tech summary::-webkit-details-marker { display: none }
+  .tech summary svg { width: 18px; height: 18px; color: var(--lime) }
+  .tech p { padding: 0 var(--s4) var(--s3); color: var(--text-2); font-size: var(--fs-s) }
+  .tech b { color: var(--text) }
+  .sets { display: grid; gap: var(--s2) }
+  .set { display: grid; grid-template-columns: 26px 1fr 1fr 58px; gap: var(--s2); align-items: center; padding: 8px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--border); transition: border-color var(--fast), background var(--fast), box-shadow var(--fast) }
+  .set .si { text-align: center; color: var(--text-3); font-weight: 800 }
+  .set.cur { border-color: color-mix(in oklab, var(--lime) 55%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--lime) 30%, transparent), 0 10px 30px -14px var(--lime) }
+  .set.cur .si { color: var(--lime) }
+  .set.ok { background: color-mix(in oklab, var(--violet) 12%, var(--surface)); border-color: color-mix(in oklab, var(--violet) 40%, transparent) }
+  .set.ok .si { color: var(--violet-300) }
+  .step { display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; background: var(--surface-2); border-radius: var(--r-s); min-height: 52px }
+  .step button { height: 52px; display: grid; place-items: center; color: var(--text-2); border-radius: var(--r-s); transition: color var(--fast), transform var(--fast) }
+  .step button:active { transform: scale(.85); color: var(--lime) }
+  .step button svg { width: 18px; height: 18px }
+  .step output { text-align: center; font-size: 20px; font-weight: 800; font-stretch: 112%; line-height: 1 }
+  .step output small { display: block; font-size: 10px; font-weight: 600; color: var(--text-3); margin-top: 2px }
+  .step.ghost { grid-template-columns: 1fr }
+  .step.ghost output { font-size: var(--fs-s); color: var(--text-2) }
+  .done-btn { width: 58px; height: 52px; border-radius: var(--r-s); background: var(--surface-3); color: var(--text-2); display: grid; place-items: center; border: 1px solid var(--border-strong); transition: background var(--fast), transform .2s var(--spring) }
+  .done-btn svg { width: 24px; height: 24px }
+  .set.cur .done-btn { background: var(--lime); color: var(--accent-ink); border-color: var(--lime); box-shadow: var(--glow) }
+  .set.ok .done-btn { background: var(--violet); color: #fff; border-color: var(--violet) }
+  .done-btn:active { transform: scale(.88) }
+  .set.ok .done-btn svg { animation: pop .45s var(--spring) }
+  .set.running { border-color: var(--lime); animation: pulse-b 1s ease-in-out infinite }
+  .rir { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding: 4px 2px 2px; font-size: 12px; color: var(--text-3) }
+  .rir span { margin-right: auto }
+  .rir button { width: 38px; height: 34px; border-radius: 10px; background: var(--surface-2); font-weight: 700; font-size: 13px; color: var(--text-2) }
+  .rir button.on { background: var(--violet); color: #fff }
+  body:has(.rest:not([hidden])) #app { padding-bottom: 230px }
+  .exnav { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); margin-top: var(--s5) }
+  .rest { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(14px + env(safe-area-inset-bottom)); width: min(calc(100% - 24px), 536px); display: grid; grid-template-columns: auto 1fr; gap: var(--s2) var(--s4); align-items: center; padding: var(--s3) var(--s4); border-radius: 30px; background: color-mix(in oklab, var(--ink-2) 92%, transparent); border: 1px solid color-mix(in oklab, var(--lime) 45%, transparent); box-shadow: 0 0 40px -10px var(--lime), 0 24px 60px -16px #000; backdrop-filter: blur(16px); z-index: 30; animation: up .35s var(--spring) }
+  .rest-ring .ring text { font-size: 19px }
+  .rest-txt b { display: block; font-size: var(--fs-l); font-weight: 800; font-stretch: 115% }
+  .rest-txt span { font-size: 13px; color: var(--text-2) }
+  .rest-b { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: var(--s2) }
+  .wu-list { display: grid; gap: var(--s2); margin: var(--s4) 0 var(--s5) }
+  .wu { display: flex; align-items: center; gap: var(--s3); width: 100%; text-align: left; min-height: 60px; padding: var(--s3) var(--s4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-m); transition: border-color var(--fast), background var(--fast) }
+  .wu .ck { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: grid; place-items: center; color: transparent; flex-shrink: 0; transition: background var(--fast), color var(--fast) }
+  .wu .ck svg { width: 16px; height: 16px }
+  .wu .n { flex: 1 }
+  .wu .q { font-size: 13px; color: var(--text-3) }
+  .wu.on { border-color: color-mix(in oklab, var(--lime) 40%, transparent); background: color-mix(in oklab, var(--lime) 6%, var(--surface)) }
+  .wu.on .ck { background: var(--lime); border-color: var(--lime); color: var(--accent-ink) }
+
+  /* done */
+  .done { text-align: center; padding-top: var(--s5) }
+  .done-burst { width: 96px; height: 96px; margin: 0 auto var(--s4); border-radius: 50%; display: grid; place-items: center; background: var(--lime); color: var(--accent-ink); box-shadow: 0 0 0 14px color-mix(in oklab, var(--lime) 14%, transparent), 0 0 80px var(--lime); animation: pop .8s var(--spring) both }
+  .done-burst svg { width: 46px; height: 46px }
+  .done .kpis { margin-top: var(--s5) }
+  .done .card { text-align: left }
+  .unlock { display: inline-flex; gap: 6px; align-items: center; padding: 8px 14px; border-radius: var(--r-full); background: var(--gold-soft); color: var(--violet-300); font-weight: 700; font-size: var(--fs-s) }
+  .unlock svg { width: 16px; height: 16px }
+  .lvlup { text-align: center; padding-top: var(--s3) }
+  .lvl-num { font-size: 120px; font-weight: 900; font-stretch: 125%; line-height: 1; color: var(--violet-300); text-shadow: 0 0 60px var(--violet); animation: pop .9s var(--spring) both; margin: var(--s3) 0 }
+  .lvlup h2 { padding-right: 0 }
+  .lvlup .btn { margin-top: var(--s5) }
+
+  /* ═ Today without scroll: the screen is a grid exactly as tall as the viewport above the tab bar; the hero absorbs what is left ═ */
+  body[data-view=home]:has(.today) #app { padding-bottom: 0 }
+  .today { height: calc(100dvh - var(--s4) - env(safe-area-inset-top) - 96px - env(safe-area-inset-bottom)); display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 60px minmax(0, 1fr) auto auto; gap: var(--s3); overflow: hidden }
+  /* The day row gets a fixed track: as an auto track its intrinsic height resolved to the whole grid. */
+  .today .days { align-items: flex-start }
+  .today .top { margin-bottom: 0 }
+  .today .days { margin-bottom: 0 }
+  .today .days .c { width: 38px; height: 38px; font-size: 13px }
+  .today .days .lb { font-size: 10px }
+  .today .hero { min-height: 0; margin-bottom: 0; padding: var(--s4) var(--s5) }
+  .today .hero h2 { font-size: clamp(26px, 4.2vh, 34px) }
+  .today .hero-fig-wrap { margin: -16px -20px -16px 0; min-height: 0; height: 100% }
+  .today .hero-fig-wrap .hero-fig { height: 100%; width: auto; max-height: none; max-width: 100% }
+  .today .go { padding-top: var(--s3) }
+  .today .play { width: 60px; height: 60px }
+  .pulse { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2) }
+  .pulse button { display: flex; align-items: center; gap: var(--s2); padding: 6px 10px 6px 6px; border-radius: var(--r-full); background: var(--surface); border: 1px solid var(--border); text-align: left; min-height: 50px; transition: border-color var(--fast) }
+  .pulse button:hover { border-color: color-mix(in oklab, var(--lime) 40%, var(--border)) }
+  .pulse b { display: block; font-size: var(--fs-s); font-weight: 800; line-height: 1.1; font-stretch: 112% }
+  .pulse small { font-size: 11px; color: var(--text-3) }
+  .pulse .flame { width: 36px; height: 36px }
+  .pulse .flame svg { width: 22px; height: 22px }
+  .exrow-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--s2) }
+  .exrow-h h2 { font-size: var(--fs-l); font-weight: 800 }
+  .link.sm { margin: 0; min-height: 32px; font-size: 13px; color: var(--lime) }
+  .cards { display: flex; gap: var(--s2); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--s4); margin-inline: calc(-1 * var(--s4)); padding: 2px var(--s4) 4px; scrollbar-width: none }
+  .cards::-webkit-scrollbar { display: none }
+  .cards li { flex: 0 0 auto; scroll-snap-align: start }
+  .xcard { position: relative; display: block; width: clamp(118px, 34vw, 150px); aspect-ratio: 4 / 5; max-height: 19vh; border-radius: var(--r-m); overflow: hidden; border: 1px solid var(--border-strong); background: #111; text-align: left; transition: transform .2s var(--spring), border-color var(--fast) }
+  .xcard:hover { border-color: var(--lime) }
+  .xcard:active { transform: scale(.96) }
+  .xcard .exi { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40% }
+  .xcard::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .88)) }
+  .xc-n { position: absolute; top: 8px; left: 8px; z-index: 1; width: 24px; height: 24px; border-radius: 50%; background: rgb(0 0 0 / .55); color: var(--lime); font-size: 12px; font-weight: 800; display: grid; place-items: center; backdrop-filter: blur(6px) }
+  .xc-t { position: absolute; inset: auto 8px 8px; z-index: 1 }
+  .xc-t b { display: block; font-size: 12.5px; line-height: 1.2; font-weight: 700 }
+  .xc-t small { font-size: 11px; color: var(--lime) }
+  .xcard.fin { border-color: color-mix(in oklab, var(--violet-300) 50%, transparent) }
+  @media (max-height: 700px) { .today { grid-template-rows: auto 42px minmax(0, 1fr) auto auto } .today .days .lb { display: none } .today .hero h2 small { display: none } .pulse small { display: none } }
+
+  /* exercise photos elsewhere */
+  .exi { display: block }
+  .ex-photo { position: relative; margin: 0 0 var(--s4); border-radius: var(--r-l); overflow: hidden; aspect-ratio: 1 / .72; background: #111; border: 1px solid var(--border) }
+  .ex-photo .exi { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45% }
+  .ex-photo.short { aspect-ratio: 16 / 9 }
+  .ex-photo figcaption { position: absolute; left: var(--s3); bottom: var(--s3) }
+  .chip-m { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: var(--r-full); background: rgb(0 0 0 / .6); color: var(--lime); backdrop-filter: blur(6px) }
+  .ex-head { display: block }
+  .ex-head h2 { margin-top: 4px }
+  .exi.th { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #111 }
+  .plist li { justify-content: flex-start }
+  .plist .pl-t { flex: 1; min-width: 0 }
+  .swap button { display: flex; gap: var(--s3); align-items: center }
+  .sheet .ex-photo { margin-top: var(--s2) }
+  .sheet p { margin-top: var(--s2) }
+  .block li { padding: 0; background: none; border: 0 }
+  .block button { width: 100%; text-align: left; padding: var(--s3) var(--s4); border-radius: var(--r-m); background: var(--surface-2); border: 1px solid var(--border); font-size: 13px; color: var(--text-3) }
+  .block button b { display: block; color: var(--text); font-size: var(--fs-s) }
+  .block button[aria-pressed=true] { border-color: var(--lime); box-shadow: inset 3px 0 0 var(--lime) }
+  .block button.done b::after { content: ' ✓'; color: var(--violet-300) }
+}
+
+@layer motion {
+  @keyframes up { from { opacity: 0; transform: translate(-50%, 16px) } to { opacity: 1; transform: translate(-50%, 0) } }
+  .toast > div { animation-name: toast-up }
+  @keyframes toast-up { from { opacity: 0; transform: translateY(16px) scale(.96) } to { opacity: 1; transform: none } }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: 0 } to { transform: none; opacity: 1 } }
+  @keyframes ring-in { from { stroke-dashoffset: var(--len) } to { stroke-dashoffset: var(--off) } }
+  @keyframes bar-in { from { transform: scaleX(0) } }
+  @keyframes draw { to { stroke-dashoffset: 0 } }
+  @keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes grow { from { transform: scaleY(0) } }
+  @keyframes pop { 0% { transform: scale(.3); opacity: 0 } 100% { transform: scale(1); opacity: 1 } }
+  @keyframes float-up { 0% { opacity: 0; transform: translate(-50%, 6px) scale(.8) } 15% { opacity: 1; transform: translate(-50%, -6px) scale(1.1) } 100% { opacity: 0; transform: translate(-50%, -60px) scale(1) } }
+  @keyframes scan { 0% { transform: translateY(-20px); opacity: 0 } 10% { opacity: .5 } 85% { opacity: .35 } 100% { transform: translateY(1040px); opacity: 0 } }
+  @keyframes breathe { 50% { fill-opacity: calc(var(--a) * .7) } }
+  @keyframes flick { 50% { transform: scale(1.06) rotate(-2deg) } }
+  @keyframes pulse-b { 50% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--lime) 25%, transparent) } }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important }
+    .chart .ln { stroke-dashoffset: 0 }
+    .bmap .scan { display: none }
+  }
+}
