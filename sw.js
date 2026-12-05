@@ -1,5 +1,5 @@
 /* Offline support: cache the app shell, refresh it in the background. */
-const CACHE = 'plan-pro-v2';
+const CACHE = 'plan-pro-v3';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/data.js', 'js/plan.js', 'js/store.js', 'js/audio.js', 'js/fx.js', 'js/charts.js', 'js/body.js', 'js/masks.js',
   'img/anatomia.jpg', 'img/icon.svg', 'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png', 'manifest.webmanifest'];
 

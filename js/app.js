@@ -240,7 +240,7 @@ function rWarmup() {
   const list = [...WARMUP.general, ...(lower ? WARMUP.lower : WARMUP.upper), { n: `Serie de aproximación: ${first.n}`, d: '1 × 8 al 50 %' }];
   const ck = a.wu.filter(Boolean).length;
   return `<main class="wkt" id="main"><header class="wbar"><button class="icon-btn" data-a="leave" aria-label="Salir">${I.x}</button><h1>Calentamiento</h1><span class="num muted">${ck}/${list.length}</span></header>
-    <figure class="ex-photo short">${exImg('_warmup', '', true).replace('alt=""', 'alt="Calentamiento dinámico"')}</figure>
+    <figure class="ex-photo short">${exImg('calentamiento', '', true).replace('alt=""', 'alt="Calentamiento dinámico"')}</figure>
     <p class="lead">5 minutos que tus articulaciones agradecen a los 43. Marca cada movimiento.</p>
     <div class="wu-list">${list.map((w, i) => `<button class="wu ${a.wu[i] ? 'on' : ''}" data-a="wu" data-i="${i}" aria-pressed="${!!a.wu[i]}"><span class="ck">${I.check}</span><span class="n">${esc(w.n)}</span><span class="q num">${esc(w.d)}</span></button>`).join('')}</div>
     <button class="btn primary lg wide" data-a="toWork">${ck === list.length ? 'Al entrenamiento' : 'Saltar y empezar'}</button></main>`;
@@ -400,9 +400,9 @@ function levelUpModal(lvl) {
 
 /* ═══════════ RENDER ═══════════ */
 function render() {
-  document.body.dataset.view = U.view;
   let html;
   if (!S.profile && U.view !== 'onboard' && U.view !== 'building') { U.view = 'onboard'; U.ob = 0; U.draft = defaultsDraft(); }
+  document.body.dataset.view = U.view;
   if (U.view === 'onboard') html = rOnboard();
   else if (U.view === 'building') html = rBuilding();
   else if (U.view === 'wu') html = rWarmup();

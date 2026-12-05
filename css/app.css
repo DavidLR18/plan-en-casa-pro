@@ -302,13 +302,13 @@
   .foot { font-size: 12px; color: var(--text-3); text-align: center; padding: var(--s4) var(--s2) }
 
   /* onboarding */
-  .ob { min-height: calc(100dvh - 60px); display: flex; flex-direction: column }
-  .ob-bar { height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; margin-bottom: var(--s6) }
+  .ob { min-height: calc(100dvh - var(--s4) - var(--s6) - env(safe-area-inset-top) - env(safe-area-inset-bottom)); display: flex; flex-direction: column }
+  .ob-bar { height: 4px; border-radius: 4px; background: var(--surface-3); overflow: hidden; margin-bottom: var(--s5) }
   .ob-bar i { display: block; height: 100%; width: 100%; background: var(--lime); transform-origin: left; transform: scaleX(var(--p)); transition: transform .5s var(--ease); box-shadow: 0 0 12px var(--lime) }
   .ob-body { flex: 1 }
   .ob-title { font-size: 32px; font-weight: 850; font-stretch: 118%; margin: var(--s2) 0 var(--s4); line-height: 1.05 }
-  .ob-hero { max-width: 240px; margin: 0 auto var(--s5); height: 300px; display: grid; place-items: center }
-  .ob-hero .hero-fig { height: 300px; width: auto }
+  .ob-hero { max-width: 240px; margin: 0 auto var(--s4); height: clamp(170px, 32dvh, 300px); display: grid; place-items: center }
+  .ob-hero .hero-fig { height: 100%; width: auto }
   .choices { display: grid; gap: var(--s2); margin-bottom: var(--s5) }
   .choices.grid2 { grid-template-columns: 1fr 1fr }
   .choice { position: relative; text-align: left; padding: var(--s4) 52px var(--s4) var(--s4); border-radius: var(--r-m); background: var(--surface); border: 1.5px solid var(--border-strong); transition: border-color var(--fast), background var(--fast), transform var(--fast) var(--ease); min-height: 64px; width: 100% }
