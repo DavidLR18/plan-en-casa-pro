@@ -418,12 +418,20 @@
   .today .days { margin-bottom: 0 }
   .today .days .c { width: 38px; height: 38px; font-size: 13px }
   .today .days .lb { font-size: 10px }
-  .today .hero { min-height: 0; margin-bottom: 0; padding: var(--s4) var(--s5) }
+  /* The hero is a size container: its height comes from the grid, and its content adapts to that height
+     so the start button never spills out of the card. */
+  .today .hero { min-height: 0; margin-bottom: 0; padding: var(--s4) var(--s5) var(--s5); container-type: size }
+  .today .hero-txt { min-height: 0 }
   .today .hero h2 { font-size: clamp(26px, 4.2vh, 34px) }
-  .today .hero-fig-wrap { margin: -16px -20px -16px 0; min-height: 0; height: 100% }
+  /* Bleed past the card padding at the top and bottom so the feet sit on the card's bottom edge. */
+  .today .hero-fig-wrap { margin: calc(-1 * var(--s4)) -20px calc(-1 * var(--s5)) 0; min-height: 0; height: calc(100% + var(--s4) + var(--s5)); align-items: flex-end }
   .today .hero-fig-wrap .hero-fig { height: 100%; width: auto; max-height: none; max-width: 100% }
   .today .go { padding-top: var(--s3) }
   .today .play { width: 60px; height: 60px }
+  .today .go small { display: block; margin-top: 2px }
+  @container (max-height: 300px) { .today .hero h2 { margin: var(--s2) 0 var(--s1) } .today .hero h2 small { margin-top: 4px; font-size: var(--fs-s) } .today .play { width: 54px; height: 54px } .today .play svg { width: 22px; height: 22px } .today .go b { font-size: var(--fs-m) } }
+  @container (max-height: 245px) { .today .hero h2 small { display: none } .today .hero .meta { display: none } }
+  @container (max-height: 190px) { .today .kick { display: none } .today .hero h2 { margin-top: 0 } }
   .pulse { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2) }
   .pulse button { display: flex; align-items: center; gap: var(--s2); padding: 6px 10px 6px 6px; border-radius: var(--r-full); background: var(--surface); border: 1px solid var(--border); text-align: left; min-height: 50px; transition: border-color var(--fast) }
   .pulse button:hover { border-color: color-mix(in oklab, var(--lime) 40%, var(--border)) }
