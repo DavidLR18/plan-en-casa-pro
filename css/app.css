@@ -48,6 +48,7 @@
   .num { font-variant-numeric: tabular-nums }
   .skip { position: absolute; left: -999px; top: 8px; background: var(--lime); color: var(--accent-ink); padding: 8px 12px; border-radius: 10px; z-index: 50 }
   .skip:focus { left: 8px }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
   .kicker { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--lime); font-stretch: 120% }
   .muted { color: var(--text-3); font-size: var(--fs-s) }
   .lead { color: var(--text-2); font-size: var(--fs-m); max-width: 46ch }
@@ -462,6 +463,7 @@
   .ex-photo { position: relative; margin: 0 0 var(--s4); border-radius: var(--r-l); overflow: hidden; aspect-ratio: 1 / .72; background: #111; border: 1px solid var(--border) }
   .ex-photo .exi { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45% }
   .ex-photo.short { aspect-ratio: 16 / 9 }
+  .ex-photo.short .exi { object-position: 50% 30% }
   .ex-photo figcaption { position: absolute; left: var(--s3); bottom: var(--s3) }
   .chip-m { display: inline-block; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: var(--r-full); background: rgb(0 0 0 / .6); color: var(--lime); backdrop-filter: blur(6px) }
   .ex-head { display: block }
@@ -479,6 +481,78 @@
   .block button.done b::after { content: ' ✓'; color: var(--violet-300) }
 }
 
+@layer views {
+  /* ═ YouTube demo links ═ */
+  .yt { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 var(--s4); border-radius: var(--r-full); background: color-mix(in oklab, #ff3b3b 14%, var(--surface-2)); border: 1px solid color-mix(in oklab, #ff3b3b 40%, transparent); color: var(--text); font-size: 13px; font-weight: 700; text-decoration: none; transition: transform var(--fast) var(--ease), background var(--fast) }
+  .yt svg { width: 22px; height: 22px; color: #ff3b3b }
+  .yt:hover { background: color-mix(in oklab, #ff3b3b 24%, var(--surface-2)) }
+  .yt:active { transform: scale(.96) }
+  .yt.wide { width: 100%; margin: 0 0 var(--s4) }
+  .sheet .yt.wide { margin-top: var(--s4) }
+  .yt.mini { flex-shrink: 0; width: 46px; min-height: 46px; padding: 0; border-radius: var(--r-m) }
+  .yt.mini span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+  /* ═ Warm-up with explanations ═ */
+  .wu-item { display: flex; gap: var(--s2); align-items: stretch }
+  .wu-item .wu { flex: 1; min-width: 0; display: grid; grid-template-columns: 28px minmax(0, 1fr); column-gap: var(--s3); align-items: start }
+  .wu-item .ck { grid-row: 1 / 3; margin-top: 2px }
+  .wu-item .q { grid-column: 2; grid-row: 2; justify-self: start; margin-top: 8px; padding: 2px 10px; border-radius: var(--r-full); background: var(--surface-2); color: var(--lime); font-weight: 700 }
+  .wu .n b { display: block; font-weight: 700; line-height: 1.25 }
+  .wu .n small { display: block; margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--text-2) }
+  .wu .q { white-space: nowrap; margin-top: 2px }
+  .wu-item .yt.mini { align-self: center }
+
+  /* ═ Timer ring (rest and stretches) ═ */
+  .tring { position: relative; width: 132px; height: 132px; flex-shrink: 0 }
+  .tring::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--lime) 22%, transparent), transparent 70%); animation: breathe-glow 8s ease-in-out infinite }
+  .tring svg { position: relative; width: 100%; height: 100% }
+  .tr-track { fill: none; stroke: var(--surface-3); stroke-width: 9 }
+  .tr-prog { fill: none; stroke-width: 9; stroke-linecap: round; filter: drop-shadow(0 0 6px color-mix(in oklab, var(--lime) 70%, transparent)); transition: stroke .3s }
+  .tr-halo { fill: var(--lime); opacity: .25 }
+  .tr-dot { fill: #fff; filter: drop-shadow(0 0 6px var(--lime)) }
+  .tr-c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center }
+  .tr-t { display: block; font-size: 34px; font-weight: 900; font-stretch: 118%; line-height: 1; letter-spacing: -.02em }
+  .tr-s { display: block; margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--text-3) }
+  .tring.warn .tr-t { color: var(--lime) }
+  .tring.final .tr-prog { stroke: var(--violet-300); filter: drop-shadow(0 0 8px var(--violet)) }
+  .tring.final .tr-dot { filter: drop-shadow(0 0 8px var(--violet)) }
+  .tring.final .tr-halo { fill: var(--violet-300) }
+  .tring.final .tr-t { color: var(--violet-300) }
+  .tr-t.pop { animation: digit-pop .55s var(--spring) }
+
+  /* ═ Rest panel ═ */
+  .rest { display: block; padding: var(--s4); border-radius: 30px }
+  .rest-in { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3) var(--s4); align-items: center }
+  .rest-info { min-width: 0 }
+  .rest-info .kicker { font-size: 10px }
+  .rest-next { display: flex; gap: var(--s2); align-items: center; margin-top: 6px }
+  .rest-next .exi.th { width: 48px; height: 48px }
+  .rest-next b { display: block; font-size: var(--fs-s); line-height: 1.25 }
+  .rest-next small { font-size: 12px; color: var(--text-3) }
+  .breath { display: flex; align-items: center; gap: 8px; margin-top: var(--s3); font-size: 13px; font-weight: 700; color: var(--text-2) }
+  .breath i { width: 14px; height: 14px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); animation: breathe-dot 8s ease-in-out infinite }
+  .rest-b { grid-column: 1 / -1 }
+  body:has(.rest:not([hidden])) #app { padding-bottom: 300px }
+
+  /* ═ Stretches ═ */
+  .str-intro { padding-top: var(--s4) }
+  .str-prev { display: grid; gap: var(--s2); margin: var(--s4) 0 var(--s5) }
+  .str-prev li { display: flex; gap: var(--s3); align-items: center; padding: 6px; border-radius: var(--r-m); background: var(--surface); border: 1px solid var(--border) }
+  .str-prev b { display: block; font-size: var(--fs-s) }
+  .str-prev small { font-size: 12px; color: var(--text-3) }
+  .str-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s4); align-items: start; margin-bottom: var(--s4) }
+  .str-txt h2 { font-size: 22px; font-weight: 850; font-stretch: 115%; margin: 4px 0 6px; line-height: 1.1 }
+  .str-txt p { font-size: var(--fs-s); color: var(--text-2); margin-bottom: var(--s3) }
+  .str-nav { display: flex; justify-content: center; align-items: center; gap: var(--s5); padding: var(--s2) 0 var(--s4) }
+  .icon-btn.lg { width: 54px; height: 54px }
+  .icon-btn.lg svg { width: 22px; height: 22px }
+  .icon-btn.xl { width: 74px; height: 74px; background: var(--lime); color: var(--accent-ink); border-color: var(--lime); box-shadow: var(--glow) }
+  .icon-btn.xl svg { width: 30px; height: 30px }
+  .icon-btn.xl:hover { color: var(--accent-ink) }
+  .icon-btn:disabled { opacity: .35; cursor: not-allowed }
+  @media (max-width: 380px) { .str-row { grid-template-columns: 1fr; justify-items: center; text-align: center } .str-txt .yt { margin-inline: auto } }
+}
+
 @layer motion {
   @keyframes up { from { opacity: 0; transform: translate(-50%, 16px) } to { opacity: 1; transform: translate(-50%, 0) } }
   .toast > div { animation-name: toast-up }
@@ -494,6 +568,9 @@
   @keyframes scan { 0% { transform: translateY(-20px); opacity: 0 } 10% { opacity: .5 } 85% { opacity: .35 } 100% { transform: translateY(1040px); opacity: 0 } }
   @keyframes breathe { 50% { fill-opacity: calc(var(--a) * .7) } }
   @keyframes flick { 50% { transform: scale(1.06) rotate(-2deg) } }
+  @keyframes breathe-glow { 0%, 100% { transform: scale(.82); opacity: .55 } 50% { transform: scale(1.12); opacity: 1 } }
+  @keyframes breathe-dot { 0%, 100% { transform: scale(.7) } 50% { transform: scale(1.35) } }
+  @keyframes digit-pop { 0% { transform: scale(1.45) } 100% { transform: scale(1) } }
   @keyframes pulse-b { 50% { box-shadow: 0 0 0 4px color-mix(in oklab, var(--lime) 25%, transparent) } }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .22s }
   @media (prefers-reduced-motion: reduce) {

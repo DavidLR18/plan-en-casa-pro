@@ -1,5 +1,5 @@
 // Plan en casa Pro: views, routing and interaction.
-import { GROUPS, GNAME, EX, EQUIPMENT, LIMITS, GOALS, LEVELS_TXT, SCHEDULE, WEEKDAYS, WEEKS, WARMUP, BADGES, TEMPLATES } from './data.js';
+import { GROUPS, GNAME, EX, EQUIPMENT, LIMITS, GOALS, LEVELS_TXT, SCHEDULE, WEEKDAYS, WEEKS, WARMUP, BADGES, TEMPLATES, stretchesFor } from './data.js';
 import { buildProgram, sessionFor, estMinutes, suggest, swapOptions, usesLoad, e1rm } from './plan.js';
 import { S, save, reset, replace, doneIn, dayDone, nextDay, streakWeeks, levelInfo, bestOf, records, totalVolume, totalSets, totalPRs, weeklyVolume, weekMuscleSets, e1rmSeries, checkBadges, mondayOf } from './store.js';
 import { sfx, say, hush, buzz, unlock } from './audio.js';
@@ -30,7 +30,11 @@ const I = {
   swap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 4 4 7l3 3M4 7h13M17 20l3-3-3-3M20 17H7"/></svg>',
   info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 11v5M12 7.6v.1"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>',
-  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg>'
+  bolt: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 2 4 13.5h6.5L9.5 22 20 9.5h-6.6z"/></svg>',
+  yt: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4.5" fill="currentColor"/><path fill="#0b0c0e" d="m10 9 5.2 3-5.2 3z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>',
+  prev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 5h2.4v14H7zM20 6.2v11.6c0 .8-.9 1.3-1.6.8L10.5 13a1.2 1.2 0 0 1 0-2l7.9-5.6c.7-.5 1.6 0 1.6.8z"/></svg>',
+  next: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17 5h-2.4v14H17zM4 6.2v11.6c0 .8.9 1.3 1.6.8l7.9-5.6a1.2 1.2 0 0 0 0-2L5.6 5.4C4.9 4.9 4 5.4 4 6.2z"/></svg>'
 };
 
 /* ═══════════ HELPERS ═══════════ */
@@ -49,6 +53,10 @@ function sheet(html, { label = 'Detalle' } = {}) {
   d.setAttribute('aria-label', label); if (!d.open) d.showModal();
 }
 const closeSheet = () => { const d = $('#sheet'); if (d.open) d.close(); };
+/** YouTube search for a demo. A search always works; a fixed video could disappear. */
+const ytUrl = q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+const exQuery = ex => `${ex.n} ${ex.eq.includes('db') ? 'con mancuernas ' : ''}técnica correcta`;
+const ytLink = (q, name, cls = '') => `<a class="yt ${cls}" href="${ytUrl(q)}" target="_blank" rel="noopener" aria-label="Ver video de ${esc(name)} en YouTube (se abre en otra pestaña)">${I.yt}<span>Ver video</span></a>`;
 
 /* ═══════════ ONBOARDING ═══════════ */
 const OB_STEPS = ['intro', 'goal', 'level', 'equip', 'time', 'limits', 'safety'];
@@ -237,12 +245,12 @@ function startSession(di) {
 
 function rWarmup() {
   const a = S.active, first = EX[a.items[0].id], lower = ['squat', 'lunge', 'hinge', 'glute'].includes(first.p);
-  const list = [...WARMUP.general, ...(lower ? WARMUP.lower : WARMUP.upper), { n: `Serie de aproximación: ${first.n}`, d: '1 × 8 al 50 %' }];
+  const list = [...WARMUP.general, ...(lower ? WARMUP.lower : WARMUP.upper), { n: `Serie de aproximación: ${first.n}`, d: '1 × 8 al 50 %', h: WARMUP.approach, yt: exQuery(first) }];
   const ck = a.wu.filter(Boolean).length;
   return `<main class="wkt" id="main"><header class="wbar"><button class="icon-btn" data-a="leave" aria-label="Salir">${I.x}</button><h1>Calentamiento</h1><span class="num muted">${ck}/${list.length}</span></header>
     <figure class="ex-photo short">${exImg('calentamiento', '', true).replace('alt=""', 'alt="Calentamiento dinámico"')}</figure>
-    <p class="lead">5 minutos que tus articulaciones agradecen a los 43. Marca cada movimiento.</p>
-    <div class="wu-list">${list.map((w, i) => `<button class="wu ${a.wu[i] ? 'on' : ''}" data-a="wu" data-i="${i}" aria-pressed="${!!a.wu[i]}"><span class="ck">${I.check}</span><span class="n">${esc(w.n)}</span><span class="q num">${esc(w.d)}</span></button>`).join('')}</div>
+    <p class="lead">5 minutos que tus articulaciones agradecen a los 43. Lee cómo se hace cada movimiento y márcalo al terminar.</p>
+    <ol class="wu-list">${list.map((w, i) => `<li class="wu-item"><button class="wu ${a.wu[i] ? 'on' : ''}" data-a="wu" data-i="${i}" aria-pressed="${!!a.wu[i]}"><span class="ck">${I.check}</span><span class="n"><b>${esc(w.n)}</b><small>${esc(w.h)}</small></span><span class="q num">${esc(w.d)}</span></button>${ytLink(w.yt, w.n, 'mini')}</li>`).join('')}</ol>
     <button class="btn primary lg wide" data-a="toWork">${ck === list.length ? 'Al entrenamiento' : 'Saltar y empezar'}</button></main>`;
 }
 
@@ -269,6 +277,7 @@ function rWorkout() {
         <p class="rx num">${it.sets.length} × ${esc(it.label)} · RIR ${it.rir} · ${it.rest} s${it.tempo ? ' · ' + esc(it.tempo) : ''}</p></div>
       ${it.why ? `<p class="why">${I.bolt}<span>${esc(it.why)}${best ? ` Récord: <b class="num">${nf(best)}</b> (1RM est.)` : ''}</span></p>` : ''}
       <details class="tech"><summary>${I.info} Técnica</summary><p><b>Clave:</b> ${esc(ex.cue)}</p><p><b>Error común:</b> ${esc(ex.err)}</p><p><b>Dónde sentirlo:</b> ${esc(ex.m.map(g => GNAME[g]).join(', '))}</p></details>
+      ${ytLink(exQuery(ex), ex.n, 'wide')}
       <div class="sets">${rows}</div>
       <div class="exnav"><button class="btn" data-a="prev" ${a.xi === 0 ? 'disabled' : ''}>Anterior</button>
         ${last ? `<button class="btn primary" data-a="finish">${allDone ? 'Terminar sesión' : 'Terminar'}</button>` : `<button class="btn ${it.sets.every(s => s.done) ? 'primary' : ''}" data-a="next">Siguiente</button>`}</div>
@@ -303,34 +312,70 @@ function completeSet(i, target) {
   if (isPR) { confetti({ n: 120 }); toast(`<b>¡Nuevo récord!</b> ${esc(ex.n)} · ${nf(s.kg)} kg × ${s.reps}`, 'gold'); say(`¡Nuevo récord en ${ex.n}!`); }
   const remaining = it.sets.filter(x => !x.done).length;
   renderKeep();
-  if (remaining) startRest(it.rest, `Serie ${it.sets.length - remaining + 1} de ${it.sets.length}`, isPR);
-  else if (a.xi < a.items.length - 1) { startRest(it.rest, `Siguiente: ${EX[a.items[a.xi + 1].id].n}`, isPR, true); }
+  if (remaining) startRest(it.rest, { title: ex.n, sub: `Serie ${it.sets.length - remaining + 1} de ${it.sets.length}`, id: it.id }, isPR);
+  else if (a.xi < a.items.length - 1) { const nx = a.items[a.xi + 1]; startRest(it.rest, { title: EX[nx.id].n, sub: `${nx.sets.length} series · ${nx.label}`, id: nx.id }, isPR, true); }
   else { if (!isPR) say('Última serie completada. Termina la sesión cuando quieras.'); }
 }
 
-function startRest(secs, nextLabel, quiet, advance) {
-  stopRest();
-  U.rest = { end: Date.now() + secs * 1000, total: secs, next: nextLabel, spoke10: false, ticks: new Set(), advance };
-  if (!quiet) say(`Descanso. ${secs >= 60 ? Math.round(secs / 60 * 10) / 10 + ' minutos' : secs + ' segundos'}.`);
-  drawRest(); U.timer = setInterval(drawRest, 250);
+/* ═══════════ TIMER RING (rest and stretches) ═══════════ */
+// Built once, then updated every animation frame: the arc and the glowing tip move continuously.
+const RC = 2 * Math.PI * 60;
+const timerRing = (label, kind) => `<div class="tring ${kind}"><svg viewBox="0 0 140 140" aria-hidden="true"><defs><linearGradient id="tg-${kind}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e1ff91"/><stop offset="1" stop-color="#9fd61f"/></linearGradient></defs>
+  <circle class="tr-track" cx="70" cy="70" r="60"/><circle class="tr-prog" cx="70" cy="70" r="60" stroke="url(#tg-${kind})" stroke-dasharray="${RC.toFixed(2)}" transform="rotate(-90 70 70)"/>
+  <g class="tr-dot-g"><circle class="tr-halo" cx="70" cy="10" r="11"/><circle class="tr-dot" cx="70" cy="10" r="6"/></g></svg>
+  <div class="tr-c"><b class="tr-t num">0:00</b><small class="tr-s">${label}</small></div></div>`;
+function setRing(root, p, left) {
+  if (!root) return;
+  p = Math.max(0, Math.min(1, p));
+  root.querySelector('.tr-prog').style.strokeDashoffset = (RC * (1 - p)).toFixed(2);
+  root.querySelector('.tr-dot-g').setAttribute('transform', `rotate(${(360 * p).toFixed(2)} 70 70)`);
+  const sec = Math.max(0, Math.ceil(left)), t = root.querySelector('.tr-t'), txt = mmss(sec);
+  if (t.textContent !== txt) {
+    t.textContent = txt;
+    root.classList.toggle('warn', sec <= 10 && sec > 3);
+    root.classList.toggle('final', sec <= 3 && sec > 0);
+    if (sec <= 3 && sec > 0) { t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); }
+  }
 }
-function stopRest() { clearInterval(U.timer); U.timer = null; U.rest = null; const r = $('#rest'); if (r) r.hidden = true; }
+
+/* ═══════════ REST ═══════════ */
+function startRest(secs, info, quiet, advance) {
+  stopRest();
+  U.rest = { start: Date.now(), end: Date.now() + secs * 1000, total: secs, info, spoke10: false, ticks: new Set(), advance };
+  if (!quiet) say(`Descanso. ${secs >= 60 ? Math.round(secs / 60 * 10) / 10 + ' minutos' : secs + ' segundos'}.`);
+  const loop = () => { if (!U.rest) return; drawRest(); U.raf = requestAnimationFrame(loop); };
+  U.raf = requestAnimationFrame(loop);
+  // A slow interval keeps the voice and the end of the rest on time when the screen is hidden.
+  U.timer = setInterval(drawRest, 1000);
+}
+function stopRest() { cancelAnimationFrame(U.raf); clearInterval(U.timer); U.timer = null; U.rest = null; const r = $('#rest'); if (r) { r.hidden = true; r.innerHTML = ''; } }
+function mountRest(r) {
+  const R = U.rest, inf = R.info;
+  r.innerHTML = `<div class="rest-in">${timerRing('descanso', 'rest-ring')}
+    <div class="rest-info"><p class="kicker">${R.advance ? 'SIGUIENTE EJERCICIO' : 'A CONTINUACIÓN'}</p>
+      <div class="rest-next">${inf.id ? exImg(inf.id, 'th') : ''}<span><b>${esc(inf.title)}</b><small>${esc(inf.sub)}</small></span></div>
+      <p class="breath" aria-hidden="true"><i></i><span>Inhala</span></p></div>
+    <div class="rest-b"><button class="btn sm" data-a="rest-15" aria-label="Quitar 15 segundos">−15</button><button class="btn sm" data-a="rest+15" aria-label="Añadir 15 segundos">+15</button><button class="btn primary sm" data-a="restSkip">Saltar</button></div>
+    <span class="vh" aria-live="polite" id="restLive">Descanso de ${R.total} segundos. ${esc(inf.sub)}.</span></div>`;
+  r.hidden = false;
+}
 function drawRest() {
   const r = $('#rest'), R = U.rest; if (!R || !r) return;
+  if (!r.firstElementChild) mountRest(r);
   const left = (R.end - Date.now()) / 1000;
-  if (left <= 10.2 && left > 9.5 && !R.spoke10) { R.spoke10 = true; say('Diez segundos.'); }
+  if (left <= 10.2 && left > 9.5 && !R.spoke10) { R.spoke10 = true; say('Diez segundos.'); const l = $('#restLive'); if (l) l.textContent = 'Quedan 10 segundos.'; }
   const sec = Math.ceil(left);
   if (sec <= 3 && sec >= 1 && !R.ticks.has(sec)) { R.ticks.add(sec); sfx('tick'); buzz(15); }
   if (left <= 0) {
-    const adv = R.advance, next = R.next; stopRest(); sfx('restEnd'); buzz([60, 40, 60]);
-    say(adv ? next.replace('Siguiente:', 'Siguiente ejercicio:') + '. Vamos.' : `${next}. ¡Vamos!`);
+    const adv = R.advance, inf = R.info; stopRest(); sfx('restEnd'); buzz([60, 40, 60]);
+    say(adv ? `Siguiente ejercicio: ${inf.title}. Vamos.` : `${inf.sub}. ¡Vamos!`);
     if (adv) { S.active.xi = Math.min(S.active.xi + 1, S.active.items.length - 1); save(); transition(render); }
     return;
   }
-  r.hidden = false;
-  const p = Math.max(0, left / R.total);
-  r.innerHTML = `<div class="rest-ring">${ring(p, mmss(left), { size: 92, stroke: 8 })}</div><div class="rest-txt"><b>Descanso</b><span>${esc(R.next)}</span></div>
-    <div class="rest-b"><button class="btn sm" data-a="rest-15" aria-label="Quitar 15 segundos">−15</button><button class="btn sm" data-a="rest+15" aria-label="Añadir 15 segundos">+15</button><button class="btn primary sm" data-a="restSkip">Saltar</button></div>`;
+  setRing(r.querySelector('.tring'), left / R.total, left);
+  // Breathing guide: 4 s in, 4 s out.
+  const b = r.querySelector('.breath span'), phase = Math.floor((Date.now() - R.start) / 4000) % 2 ? 'Exhala' : 'Inhala';
+  if (b && b.textContent !== phase) { b.textContent = phase; r.querySelector('.breath').dataset.p = phase; }
 }
 
 function runTimed(i, target) {
@@ -372,13 +417,88 @@ function finishSession() {
   const newBadges = checkBadges();
   const after = levelInfo().lvl;
   U.summary = { secs: Math.round((Date.now() - a.t0) / 1000), sets: doneSets, vol: Math.round(vol), xp, prs: a.prs, newBadges, unlocked, levelUp: after > before ? after : 0, day: a.day };
+  const worked = lvFor(a.items.filter(x => x.sets.some(s => s.done)).map(x => x.id));
   S.active = null; U.day = null; save();
-  hush(); sfx('done'); buzz([40, 60, 120]);
-  say(`Sesión completa. ${doneSets} series, ${Math.round(vol)} kilos. Ganaste ${xp} puntos.`);
-  U.view = 'done'; transition(render);
-  setTimeout(() => confetti({ n: 180 }), 250);
-  if (U.summary.levelUp) setTimeout(() => levelUpModal(U.summary.levelUp), 1600);
+  hush(); sfx('set'); buzz([40, 60]);
+  startStretches(worked);
 }
+
+function showDone() {
+  const s = U.summary; hush(); sfx('done'); buzz([40, 60, 120]);
+  say(`Sesión completa. ${s.sets} series, ${s.vol} kilos. Ganaste ${s.xp} puntos.`);
+  U.view = 'done'; transition(() => { render(); scrollTo(0, 0); });
+  setTimeout(() => confetti({ n: 180 }), 250);
+  if (s.levelUp) setTimeout(() => levelUpModal(s.levelUp), 1600);
+}
+
+/* ═══════════ STRETCHES (after the last exercise) ═══════════ */
+function startStretches(groups) {
+  U.st = { list: stretchesFor(groups), i: 0, side: 0, left: 0, total: 0, running: false, last: 0, ticks: new Set() };
+  U.view = 'str'; transition(render);
+  say('Sesión registrada. Ahora unos minutos de estiramientos para recuperar.');
+  U.stIntro = setTimeout(() => goStretch(0), reduced() ? 200 : 2600);
+}
+function goStretch(i) {
+  const T = U.st; if (!T) return;
+  clearTimeout(U.stIntro);
+  if (i >= T.list.length) { finishStretches(); return; }
+  T.i = Math.max(0, i); T.side = 0;
+  const s = T.list[T.i];
+  T.total = T.left = s.secs; T.running = true; T.started = true; T.last = performance.now(); T.ticks = new Set();
+  sfx('go'); buzz(20);
+  say(`${s.n}. ${s.sides ? `${s.secs} segundos por lado.` : `${s.secs} segundos.`} ${s.h}`);
+  render(); scrollTo(0, 0);
+  cancelAnimationFrame(U.stRaf);
+  const loop = now => { stretchTick(now); U.stRaf = requestAnimationFrame(loop); };
+  U.stRaf = requestAnimationFrame(loop);
+}
+function stretchTick(now) {
+  const T = U.st; if (!T || U.view !== 'str') { cancelAnimationFrame(U.stRaf); return; }
+  const dt = (now - T.last) / 1000; T.last = now;
+  if (T.running) {
+    T.left -= dt;
+    const s = T.list[T.i], sec = Math.ceil(T.left);
+    if (sec <= 3 && sec >= 1 && !T.ticks.has(sec)) { T.ticks.add(sec); sfx('tick'); }
+    if (T.left <= 0) {
+      if (s.sides && T.side === 0) {
+        T.side = 1; T.left = T.total; T.ticks = new Set(); sfx('toggle'); buzz([30, 30, 30]); say('Cambia de lado.');
+        const sd = $('#stSide'); if (sd) sd.textContent = 'Lado izquierdo';
+      } else {
+        T.running = false; T.left = 0; sfx('restEnd'); buzz(40);
+        setTimeout(() => goStretch(T.i + 1), 1200);
+      }
+    }
+  }
+  // Paint every frame, paused or not: a re-render (pause, resume) starts the ring blank.
+  setRing($('#stRing .tring'), T.left / T.total, T.left);
+}
+function finishStretches() {
+  cancelAnimationFrame(U.stRaf); U.st = null; showDone();
+}
+function rStretch() {
+  const T = U.st;
+  if (!T || !T.started) {
+    return `<main class="wkt str" id="main"><header class="wbar"><button class="icon-btn" data-a="strSkip" aria-label="Saltar estiramientos">${I.x}</button><h1>Estiramientos</h1><span></span></header>
+      <div class="str-intro"><p class="kicker">VUELTA A LA CALMA</p><h2 class="ob-title">Estira lo que trabajaste</h2><p class="lead">${T ? T.list.length : 5} estiramientos, unos 4 minutos. Respira lento y no rebotes: tensión suave, sin dolor.</p>
+      <ul class="str-prev">${(T ? T.list : []).map(s => `<li>${exImg(s.id, 'th')}<span><b>${esc(s.n)}</b><small>${s.sides ? `${s.secs} s por lado` : `${s.secs} s`}</small></span></li>`).join('')}</ul>
+      <button class="btn primary lg wide" data-a="strGo">Empezar ahora</button></div></main>`;
+  }
+  const s = T.list[T.i];
+  return `<main class="wkt str" id="main">
+    <header class="wbar"><button class="icon-btn" data-a="strSkip" aria-label="Terminar estiramientos">${I.x}</button><h1>Estiramientos</h1><span class="num muted">${T.i + 1}/${T.list.length}</span></header>
+    <div class="exprog" aria-hidden="true">${T.list.map((x, i) => `<i class="${i < T.i ? 'd' : ''} ${i === T.i ? 'c' : ''}"></i>`).join('')}</div>
+    <figure class="ex-photo">${exImg(s.id, '', true).replace('alt=""', `alt="${esc(s.n)}: demostración"`)}<figcaption><span class="chip-m" id="stSide">${s.sides ? (T.side ? 'Lado izquierdo' : 'Lado derecho') : 'Ambos lados'}</span></figcaption></figure>
+    <div class="str-row">
+      <div id="stRing">${timerRing(s.sides ? 'por lado' : 'mantén', 'st-ring')}</div>
+      <div class="str-txt"><p class="kicker">ESTIRAMIENTO ${T.i + 1} DE ${T.list.length}</p><h2>${esc(s.n)}</h2><p>${esc(s.h)}</p>${ytLink(s.yt, s.n)}</div>
+    </div>
+    <div class="str-nav"><button class="icon-btn lg" data-a="strPrev" aria-label="Estiramiento anterior" ${T.i === 0 ? 'disabled' : ''}>${I.prev}</button>
+      <button class="icon-btn xl" data-a="strPause" aria-label="${T.running ? 'Pausar' : 'Reanudar'}" aria-pressed="${!T.running}">${T.running ? I.pause : I.play}</button>
+      <button class="icon-btn lg" data-a="strNext" aria-label="Siguiente estiramiento">${I.next}</button></div>
+  </main>`;
+}
+
+
 
 function rDone() {
   const s = U.summary, L = levelInfo();
@@ -407,6 +527,7 @@ function render() {
   else if (U.view === 'building') html = rBuilding();
   else if (U.view === 'wu') html = rWarmup();
   else if (U.view === 'wkt') html = rWorkout();
+  else if (U.view === 'str') html = rStretch();
   else if (U.view === 'done') html = rDone();
   else html = `<main id="main" class="home">${{ hoy: rHoy, plan: rPlan, prog: rProg, perfil: rPerfil }[U.tab]()}</main>${tabbar()}`;
   app.innerHTML = html;
@@ -423,7 +544,7 @@ function afterRender() {
   const t = $('#tilt'); if (t) tilt(t);
   clearInterval(U.clock);
   if (U.view === 'wkt') U.clock = setInterval(() => { const c = $('#clock'); if (c && S.active) c.textContent = mmss((Date.now() - S.active.t0) / 1000); }, 1000);
-  wakeLock(U.view === 'wkt' || U.view === 'wu');
+  wakeLock(U.view === 'wkt' || U.view === 'wu' || U.view === 'str');
 }
 
 let WL = null;
@@ -509,7 +630,7 @@ const ACT = {
   exInfo: id => {
     const ex = EX[id]; sfx('tap');
     sheet(`<figure class="ex-photo">${exImg(id, '', true).replace('alt=""', `alt="${esc(ex.n)}: demostración"`)}</figure><p class="kicker">${esc(ex.m.map(g => GNAME[g]).join(' · ').toUpperCase())}</p><h2>${esc(ex.n)}</h2>
-      <p><b>Clave:</b> ${esc(ex.cue)}</p><p class="muted"><b>Error común:</b> ${esc(ex.err)}</p>${ex.s.length ? `<p class="muted">También trabaja: ${esc(ex.s.map(g => GNAME[g]).join(', '))}</p>` : ''}`, { label: ex.n });
+      <p><b>Clave:</b> ${esc(ex.cue)}</p><p class="muted"><b>Error común:</b> ${esc(ex.err)}</p>${ex.s.length ? `<p class="muted">También trabaja: ${esc(ex.s.map(g => GNAME[g]).join(', '))}</p>` : ''}${ytLink(exQuery(ex), ex.n, 'wide')}`, { label: ex.n });
   },
   // progress
   prEx: id => { U.prEx = id; sfx('tap'); render(); },
@@ -530,6 +651,11 @@ const ACT = {
   import: () => $('#imp').click(),
   reset: () => sheet(`<h2>¿Borrar todo?</h2><p class="muted">Se eliminan tu perfil, plan, sesiones y logros de este teléfono. No se puede deshacer.</p><div class="sheet-b"><button class="btn" data-a="closeSheet">Cancelar</button><button class="btn danger" data-a="resetNow">Borrar</button></div>`),
   resetNow: () => { closeSheet(); reset(); U.view = 'onboard'; U.ob = 0; U.draft = defaultsDraft(); render(); },
+  strGo: () => goStretch(0),
+  strPause: () => { const T = U.st; if (!T) return; T.running = !T.running; T.last = performance.now(); sfx('toggle'); if (!T.running) hush(); render(); },
+  strNext: () => { if (U.st) { hush(); goStretch(U.st.i + 1); } },
+  strPrev: () => { if (U.st) { hush(); goStretch(U.st.i - 1); } },
+  strSkip: () => { hush(); clearTimeout(U.stIntro); finishStretches(); },
   closeSheet: () => closeSheet()
 };
 

@@ -139,23 +139,44 @@ export const WEEKS = [
   { n: 'Descarga', d: 'Menos series y 10 % menos de peso para recuperar y volver más fuerte.', rir: 3 }
 ];
 
+// h: how to do it (shown under each warm-up move). yt: YouTube search for a demo.
 export const WARMUP = {
   general: [
-    { n: 'Marcha en el sitio con braceo', d: '45 s' },
-    { n: 'Círculos de cadera y de hombros', d: '8 por lado' },
-    { n: 'Gato-vaca lento', d: '6 reps' }
+    { n: 'Marcha en el sitio con braceo', d: '45 s', h: 'Sube las rodillas hasta la altura de la cadera y balancea los brazos con los codos a 90°. Empieza suave y sube el ritmo poco a poco.', yt: 'marcha en el sitio calentamiento' },
+    { n: 'Círculos de cadera y de hombros', d: '8 por lado', h: 'Manos en la cintura, dibuja círculos amplios con la cadera. Luego deja los brazos sueltos y gira los hombros hacia atrás en círculos grandes.', yt: 'circulos de cadera y hombros calentamiento' },
+    { n: 'Gato-vaca lento', d: '6 reps', h: 'En cuatro apoyos, redondea la espalda llevando el ombligo hacia arriba y luego arquéala suave mirando al frente. Muévete vértebra por vértebra y respira con calma.', yt: 'gato vaca ejercicio' }
   ],
   lower: [
-    { n: 'Sentadilla al aire hasta la silla', d: '10 reps' },
-    { n: 'Puente de glúteo con pausa', d: '10 reps' },
-    { n: 'Bisagra de cadera con palo', d: '8 reps' }
+    { n: 'Sentadilla al aire hasta la silla', d: '10 reps', h: 'Pies al ancho de los hombros. Lleva la cadera atrás hasta rozar la silla sin sentarte y sube empujando el suelo con los talones.', yt: 'sentadilla a la silla tecnica' },
+    { n: 'Puente de glúteo con pausa', d: '10 reps', h: 'Boca arriba, rodillas dobladas y pies apoyados. Sube la cadera apretando los glúteos, sostén 2 s arriba y baja despacio.', yt: 'puente de gluteo tecnica' },
+    { n: 'Bisagra de cadera con palo', d: '8 reps', h: 'Un palo de escoba en la espalda tocando cabeza, espalda alta y sacro. Lleva la cadera atrás doblando poco las rodillas sin que el palo se separe.', yt: 'bisagra de cadera con palo' }
   ],
   upper: [
-    { n: 'Ángeles en la pared', d: '10 reps' },
-    { n: 'Flexiones inclinadas suaves', d: '8 reps' },
-    { n: 'Remo sin peso con pausa', d: '10 reps' }
-  ]
+    { n: 'Ángeles en la pared', d: '10 reps', h: 'Espalda, cabeza y glúteos contra la pared. Sube y baja los brazos de W a Y intentando que antebrazos y manos no se despeguen.', yt: 'angeles en la pared ejercicio' },
+    { n: 'Flexiones inclinadas suaves', d: '8 reps', h: 'Manos en un banco o mesa firme, cuerpo recto. Baja controlado y empuja sin llegar al cansancio: solo es para activar.', yt: 'flexiones inclinadas tecnica' },
+    { n: 'Remo sin peso con pausa', d: '10 reps', h: 'Torso inclinado y espalda recta. Lleva los codos hacia atrás apretando los omóplatos 1 s y vuelve despacio.', yt: 'remo sin peso activacion escapular' }
+  ],
+  approach: 'Haz 8 repeticiones con la mitad del peso que vas a usar. Sirve para ensayar la técnica y preparar las articulaciones.'
 };
+
+// Static stretches for the end of the session. g: muscle groups they relax. secs per side when sides is true.
+export const STRETCHES = [
+  { id: 'st-quads', n: 'Cuádriceps de pie', g: ['quads'], secs: 30, sides: true, h: 'Apóyate en una pared, sujeta un tobillo detrás de los glúteos y junta las rodillas. Empuja suave la cadera hacia delante.', yt: 'estiramiento cuadriceps de pie' },
+  { id: 'st-hams', n: 'Femorales tumbado con toalla', g: ['hams', 'calves'], secs: 30, sides: true, h: 'Boca arriba, pasa una toalla por la planta del pie y sube la pierna recta hasta sentir tensión detrás del muslo. La otra pierna, estirada en el suelo.', yt: 'estiramiento isquiotibiales tumbado toalla' },
+  { id: 'st-glute', n: 'Glúteo en figura 4', g: ['glutes', 'lowback'], secs: 30, sides: true, h: 'Boca arriba, cruza un tobillo sobre la rodilla contraria y lleva esa pierna hacia el pecho abrazando el muslo de abajo.', yt: 'estiramiento gluteo figura 4' },
+  { id: 'st-hipflex', n: 'Flexor de cadera en zancada', g: ['quads', 'core', 'glutes'], secs: 30, sides: true, h: 'Rodilla de atrás en la colchoneta, aprieta el glúteo de ese lado y lleva la cadera adelante sin arquear la espalda.', yt: 'estiramiento flexor de cadera zancada' },
+  { id: 'st-chest', n: 'Pecho en el marco de la puerta', g: ['chest', 'shoulders'], secs: 30, sides: true, h: 'Antebrazo apoyado en el marco a la altura del hombro. Da un paso adelante y gira suave el torso hacia el otro lado.', yt: 'estiramiento pectoral en puerta' },
+  { id: 'st-shoulder', n: 'Hombro cruzado', g: ['shoulders', 'upback'], secs: 30, sides: true, h: 'Lleva un brazo recto cruzando el pecho y presiónalo con la otra mano por encima del codo. Hombros abajo, lejos de las orejas.', yt: 'estiramiento hombro cruzado' },
+  { id: 'st-triceps', n: 'Tríceps sobre la cabeza', g: ['triceps', 'lats'], secs: 30, sides: true, h: 'Lleva una mano a la espalda por encima de la cabeza y con la otra empuja suave el codo hacia atrás.', yt: 'estiramiento triceps sobre la cabeza' },
+  { id: 'st-child', n: 'Postura del niño', g: ['lats', 'lowback', 'upback'], secs: 45, sides: false, h: 'De rodillas, lleva la cadera a los talones y estira los brazos al frente en la colchoneta. Respira lento y deja caer el pecho.', yt: 'postura del niño estiramiento' }
+];
+
+/** Five stretches for the muscles a session worked, always ending in child's pose. */
+export function stretchesFor(groups) {
+  const score = s => s.g.reduce((t, g) => t + (groups[g] || 0), 0);
+  const pool = STRETCHES.filter(s => s.id !== 'st-child').sort((a, b) => score(b) - score(a));
+  return [...pool.slice(0, 4), STRETCHES.find(s => s.id === 'st-child')];
+}
 
 // Levels: XP needed to go from level n to n+1 grows linearly.
 export const xpForLevel = n => 120 + (n - 1) * 60;
